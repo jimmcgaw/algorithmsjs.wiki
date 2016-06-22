@@ -1,0 +1,67 @@
+{
+  "coverage": "58.13%",
+  "expectCount": 43,
+  "actualCount": 25,
+  "files": {
+    "src/graph/DuplicateEdgeError.js": {
+      "expectCount": 4,
+      "actualCount": 1,
+      "undocumentLines": [
+        5,
+        8,
+        9
+      ]
+    },
+    "src/graph/DuplicateVertexError.js": {
+      "expectCount": 4,
+      "actualCount": 1,
+      "undocumentLines": [
+        5,
+        8,
+        9
+      ]
+    },
+    "src/graph/Edge.js": {
+      "expectCount": 4,
+      "actualCount": 1,
+      "undocumentLines": [
+        5,
+        7,
+        6
+      ]
+    },
+    "src/graph/Graph.js": {
+      "expectCount": 15,
+      "actualCount": 14,
+      "undocumentLines": [
+        14
+      ]
+    },
+    "src/stack/Stack.js": {
+      "expectCount": 8,
+      "actualCount": 7,
+      "undocumentLines": [
+        11
+      ]
+    },
+    "src/stack/StackEmptyError.js": {
+      "expectCount": 4,
+      "actualCount": 0,
+      "undocumentLines": [
+        1,
+        2,
+        4,
+        5
+      ]
+    },
+    "src/graph/Vertex.js": {
+      "expectCount": 4,
+      "actualCount": 1,
+      "undocumentLines": [
+        5,
+        9,
+        6
+      ]
+    }
+  }
+}

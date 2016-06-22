@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <base data-ice="baseUrl" href="../../../">
+  <title data-ice="title">src/graph/Graph.js | API Document</title>
+  <link type="text/css" rel="stylesheet" href="css/style.css">
+  <link type="text/css" rel="stylesheet" href="css/prettify-tomorrow.css">
+  <script src="script/prettify/prettify.js"></script>
+  
+  
+  <script src="script/manual.js"></script>
+</head>
+<body class="layout-container" data-ice="rootContainer">
+
+<header>
+  <a href="./">Home</a>
+  
+  <a href="identifiers.html">Reference</a>
+  <a href="source.html">Source</a>
+  
+  
+  <div class="search-box">
+  <span>
+    <img src="./image/search.png">
+    <span class="search-input-edge"></span><input class="search-input"><span class="search-input-edge"></span>
+  </span>
+    <ul class="search-result"></ul>
+  </div>
+</header>
+
+<nav class="navigation" data-ice="nav"><div>
+  <ul>
+    
+  <li data-ice="doc"><div data-ice="dirPath" class="nav-dir-path">graph</div><span data-ice="kind" class="kind-class">C</span><span data-ice="name"><span><a href="class/src/graph/DuplicateEdgeError.js~DuplicateEdgeError.html">DuplicateEdgeError</a></span></span></li>
+<li data-ice="doc"><span data-ice="kind" class="kind-class">C</span><span data-ice="name"><span><a href="class/src/graph/DuplicateVertexError.js~DuplicateVertexError.html">DuplicateVertexError</a></span></span></li>
+<li data-ice="doc"><span data-ice="kind" class="kind-class">C</span><span data-ice="name"><span><a href="class/src/graph/Edge.js~Edge.html">Edge</a></span></span></li>
+<li data-ice="doc"><span data-ice="kind" class="kind-class">C</span><span data-ice="name"><span><a href="class/src/graph/Graph.js~Graph.html">Graph</a></span></span></li>
+<li data-ice="doc"><span data-ice="kind" class="kind-class">C</span><span data-ice="name"><span><a href="class/src/graph/Vertex.js~Vertex.html">Vertex</a></span></span></li>
+<li data-ice="doc"><div data-ice="dirPath" class="nav-dir-path">stack</div><span data-ice="kind" class="kind-class">C</span><span data-ice="name"><span><a href="class/src/stack/Stack.js~Stack.html">Stack</a></span></span></li>
+<li data-ice="doc"><span data-ice="kind" class="kind-class">C</span><span data-ice="name"><span><a href="class/src/stack/StackEmptyError.js~StackEmptyError.html">StackEmptyError</a></span></span></li>
+</ul>
+</div>
+</nav>
+
+<div class="content" data-ice="content"><h1 data-ice="title">src/graph/Graph.js</h1>
+<pre class="source-code line-number raw-source-code"><code class="prettyprint linenums" data-ice="content">import Edge from &apos;./Edge&apos;;
+import Vertex from &apos;./Vertex&apos;;
+import DuplicateVertexError from &apos;./DuplicateVertexError&apos;;
+import DuplicateEdgeError from &apos;./DuplicateEdgeError&apos;;
+
+/**
+ * Graph: represents a undirected graph data structure.
+ * Usage: let graph = new Graph();
+ *        graph.addVertex(&apos;A&apos;);
+ *        graph.addVertex(&apos;B&apos;);
+ *        graph.addEdge(&apos;A&apos;,&apos;B&apos;);
+ */
+class Graph {
+  constructor(){
+    this._vertices = [];
+    this._edges = [];
+  }
+
+  /**
+   * @return {Array} array of all Vertex instances in this graph.
+   */
+  getVertices(){
+    return this._vertices;
+  }
+
+  /**
+   * @param {value} value to find in the graph.
+   * @return {Boolean} true if any vertex has this value else false
+   */
+  hasVertexWithValue(value){
+    var vertexValues = this.getVertexValues();
+    return !!~vertexValues.indexOf(value);
+  }
+
+  /**
+   * @return {Array} array of values in all graph vertices.
+   */
+  getVertexValues(){
+    return this._vertices.map((vertex) =&gt; {
+      return vertex.getValue();
+    });
+  }
+
+  /**
+   * @param {value} value to set on the vertex
+   * @throws {DuplicateVertexError} when adding vertex whose value exists in graph.
+   * @return {Graph} current instance of graph.
+   */
+  addVertex(value, vertex_class=Vertex){
+    if (this.hasVertexWithValue(value)){
+      throw new DuplicateVertexError(&quot;Cannot add duplicate value &apos;&quot; + value.toString() + &quot;&apos; to graph.&quot;);
+    } else {
+      var vertex = new vertex_class(value);
+      this._vertices.push(vertex);
+    }
+    return this;
+  }
+
+  /**
+   * @param {values} array of values to add to the graph
+   * @return {Graph} current instance of graph.
+   */
+  addVerticies(values){
+    values.forEach((value) =&gt; {
+      this.addVertex(value);
+    });
+    return this;
+  }
+
+  /**
+   * @param {value} value
+   * @return {Vertex} instance of Vertex in graph with value, else undefined
+   */
+  getVertexByValue(value){
+    var vertices = this.getVertices();
+    var matching = vertices.filter((vertex) =&gt; {
+      return vertex.value === value;
+    });
+
+    if (matching.length &gt; 0){
+      return matching[0];
+    }
+
+    return undefined;
+  }
+
+  /**
+   * @param {startVertex} Vertex (or value of Vertex) in graph to start
+   * @param {endVertex} Vertex (or value of Vertex) in graph to end
+   * @throws {DuplicateEdgeError} when adding edge whose value exists in graph.
+   * @return {Graph} current instance of graph.
+   */
+   addEdge(startVertex, endVertex){
+     if (!(startVertex instanceof Vertex)){
+       startVertex = this.getVertexByValue(startVertex);
+     }
+
+     if (!(endVertex instanceof Vertex)){
+       endVertex = this.getVertexByValue(endVertex);
+     }
+
+     if (this.hasEdge(startVertex.value, endVertex.value)){
+       throw new DuplicateEdgeError(&quot;Cannot add duplicate edge between &apos;&quot; + startVertex.value + &quot;&apos; and &apos;&quot; + endVertex.value + &quot;&apos; to graph.&quot;);
+     }
+
+     var edge = new Edge(startVertex, endVertex);
+     this._edges.push(edge);
+
+     // since this undirected graph, edges must go both ways
+     var reverseEdge = new Edge(endVertex, startVertex);
+     this._edges.push(reverseEdge);
+
+     return this;
+   }
+
+   /**
+    * @return {Array} array of Edge instances present in Graph.
+    */
+   getEdges(){
+     return this._edges;
+   }
+
+   /**
+    * @param {startValue} start value of edge to locate
+    * @param {endValue} end value of edge to locate
+    * @return {Edge} returns Edge instance in Graph if exists, otherwise returns undefined
+    */
+   getEdgeByValues(startValue, endValue){
+     let edges = this.getEdges();
+     let matching = edges.filter((edge) =&gt; {
+       return edge.startVertex.value === startValue &amp;&amp; edge.endVertex.value === endValue;
+     });
+
+     if (matching.length &gt; 0){
+       return matching[0];
+     }
+
+     return undefined;
+   }
+
+   /**
+    * @param {startVertex} start value of edge to locate
+    * @param {endVertex} end value of edge to locate
+    * @return {Boolean} true if any edge has these start and end values else false
+    */
+   hasEdge(startVertex, endVertex){
+     return !!this.getEdgeByValues(startVertex, endVertex);
+   }
+
+   /**
+    * @return {Array} array of arrays; each entry represents adjacency for row;
+    *         each entry in each sub-array represents adjacency for column;
+    *         if A[i][j] = 1, there is an edge from i to j.
+    */
+   getAdjacencyMatrix(){
+     let matrix = [];
+     let vertices = this.getVertices();
+     // where N = number of vertices, initialize N X N zero matrix
+     vertices.forEach((vertex) =&gt; {
+      matrix.push(new Array(vertices.length).fill(0));
+     });
+
+     // if edge exists for A[i][j] (and A[j][i]) set cell to 1
+     let edges = this.getEdges();
+     let vertexValues = this.getVertexValues();
+     edges.forEach((edge) =&gt; {
+       let startValue = edge.startVertex.value;
+       let endValue = edge.endVertex.value;
+       let startIndex = vertexValues.indexOf(startValue);
+       let endIndex = vertexValues.indexOf(endValue);
+       matrix[startIndex][endIndex] = 1;
+       matrix[endIndex][startIndex] = 1;
+     });
+     return matrix;
+   }
+
+   /**
+    * @return {Array} given Vertex A, return all values from vertices connected to A by edges.
+    */
+   getEdgesByVertex(vertex){
+     if (!(vertex instanceof Vertex)){
+       vertex = this.getVertexByValue(vertex);
+     }
+
+     let edges = this.getEdges();
+     let matching = edges.filter((edge) =&gt; {
+       return edge.startVertex.value === vertex.value;
+     });
+
+     return matching.map( (edge) =&gt; {
+       return edge.endVertex.value;
+     });
+   }
+
+   /**
+    * @return {Object} each Object key represents a vertex in graph;
+    * value at each key is an array of vertex values found in edge destinations.
+    */
+    getAdjacencyList(){
+      var list = {};
+      let vertices = this.getVertices();
+      vertices.forEach((vertex) =&gt; {
+        list[vertex.value] = this.getEdgesByVertex(vertex);
+      });
+      return list;
+    }
+}
+
+export default Graph;
+</code></pre>
+
+</div>
+
+<footer class="footer">
+  Generated by <a href="https://esdoc.org">ESDoc<span data-ice="esdocVersion">(0.4.7)</span></a>
+</footer>
+
+<script src="script/search_index.js"></script>
+<script src="script/search.js"></script>
+<script src="script/pretty-print.js"></script>
+<script src="script/inherited-summary.js"></script>
+<script src="script/test-summary.js"></script>
+<script src="script/inner-link.js"></script>
+<script src="script/patch-for-local.js"></script>
+</body>
+</html>
